@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Données Firebase - Plateforme IoT Smart House{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Données Firebase</h1>
+    <p class="page-subtitle">Données récupérées depuis le serveur distant Firebase</p>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>{{ data|length }}</h3>
+            <p>Enregistrements</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3>Firebase</h3>
+            <p>Serveur distant</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-info">
+            <h3 id="last-update">-</h3>
+            <p>Dernière mise à jour</p>
+        </div>
+    </div>
+</div>
+
+<div class="data-container">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Horodatage</th>
+                    <th>Température (°C)</th>
+                    <th>Gaz Détecté</th>
+                    <th>Flamme Détectée</th>
+                    <th>Obstacle Détecté</th>
+                    <th>Humidité (%)</th>
+                    <th>Niveau Lumière</th>
+                </tr>
+            </thead>
+            <tbody id="data-table-body">
+                {% for item in data %}
+                <tr>
+                    <td>{{ item.timestamp }}</td>
+                    <td>
+                        <span class="temp-value">{{ item.temperature }}</span>
+                    </td>
+                    <td>
+                        {% if item.gas_detected %}
+                        <span class="badge badge-danger">Oui</span>
+                        {% else %}
+                        <span class="badge badge-success">Non</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.flame_detected %}
+                        <span class="badge badge-danger">Oui</span>
+                        {% else %}
+                        <span class="badge badge-success">Non</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.obstacle_detected %}
+                        <span class="badge badge-warning">Oui</span>
+                        {% else %}
+                        <span class="badge badge-success">Non</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ item.humidity }}%</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ item.light_level }}%"></div>
+                            <span class="progress-text">{{ item.light_level }}%</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="charts-container">
+    <div class="chart-card">
+        <h3>Évolution de la Température</h3>
+        <canvas id="tempChart"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3>Détections de Sécurité</h3>
+        <canvas id="securityChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const data = {{ data|tojson }};
+    
+    document.getElementById('last-update').textContent = new Date().toLocaleTimeString('fr-FR');
+    
+    const tempCtx = document.getElementById('tempChart').getContext('2d');
+    const tempChart = new Chart(tempCtx, {
+        type: 'line',
+        data: {
+            labels: data.map(item => item.timestamp.split(' ')[1]),
+            datasets: [{
+                label: 'Température (°C)',
+                data: data.map(item => item.temperature),
+                borderColor: 'rgb(54, 162, 235)',
+                backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: false
+                }
+            }
+        }
+    });
+    
+    const securityCtx = document.getElementById('securityChart').getContext('2d');
+    const securityChart = new Chart(securityCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Gaz', 'Flamme', 'Obstacle'],
+            datasets: [{
+                label: 'Nombre de détections',
+                data: [
+                    data.filter(item => item.gas_detected).length,
+                    data.filter(item => item.flame_detected).length,
+                    data.filter(item => item.obstacle_detected).length
+                ],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(255, 159, 64, 0.6)',
+                    'rgba(255, 205, 86, 0.6)'
+                ],
+                borderColor: [
+                    'rgb(255, 99, 132)',
+                    'rgb(255, 159, 64)',
+                    'rgb(255, 205, 86)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

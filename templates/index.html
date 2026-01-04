@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Plateforme IoT Smart House{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">Plateforme IoT Smart House</h1>
+        <p class="hero-subtitle">Visualisation des données de capteurs en temps réel</p>
+        
+        <div class="hero-cards">
+            <a href="{{ url_for('local_data') }}" class="hero-card">
+                <h3>Base de Données Locale</h3>
+                <p>Visualisez les données stockées localement sur votre PC</p>
+                <span class="card-arrow">→</span>
+            </a>
+            
+            <a href="{{ url_for('firebase_data') }}" class="hero-card">
+                <h3>Serveur Firebase</h3>
+                <p>Accédez aux données hébergées sur le serveur distant Firebase</p>
+                <span class="card-arrow">→</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <h2>Fonctionnalités</h2>
+    <div class="features-grid">
+        <div class="feature-item">
+            <h4>Température</h4>
+            <p>Surveillance de la température ambiante</p>
+        </div>
+        <div class="feature-item">
+            <h4>Détection de Gaz</h4>
+            <p>Alertes en cas de détection de gaz</p>
+        </div>
+        <div class="feature-item">
+            <h4>Détection de Flammes</h4>
+            <p>Détection précoce des incendies</p>
+        </div>
+        <div class="feature-item">
+            <h4>Détection d'Obstacles</h4>
+            <p>Surveillance de la présence d'obstacles</p>
+        </div>
+        <div class="feature-item">
+            <h4>Humidité</h4>
+            <p>Mesure du niveau d'humidité</p>
+        </div>
+        <div class="feature-item">
+            <h4>Niveau de Lumière</h4>
+            <p>Surveillance de l'éclairage</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
